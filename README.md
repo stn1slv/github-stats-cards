@@ -18,7 +18,7 @@ The easiest way to use this tool is as a **GitHub Action**. It runs automaticall
 > which the default `secrets.GITHUB_TOKEN` **cannot** access — it fails with
 > `Resource not accessible by integration`. Create a **Personal Access Token (classic) with
 > the `read:user` scope**, save it as a repository secret (e.g. `PAT_TOKEN`), and pass it via
-> the `token` input. The `top-langs` card works with either token.
+> the `token` input. The `top-langs` card works with either token, but counts only the repositories that the token can read. To include your private repositories, use a classic PAT with the `repo` scope, or a fine-grained PAT with access to all repositories and the `Metadata: read` permission. The default `GITHUB_TOKEN` reads only the repository that runs the workflow, and a `read:user` PAT reads no private repositories.
 
 Create or update `.github/workflows/update-stats.yml`:
 
@@ -107,7 +107,7 @@ Choose from 50+ themes like `default`, `dark`, `radical`, `vue`, `tokyonight`, `
 | :--- | :--- | :--- |
 | `card-type` | Type of card: `user-stats` (alias: `stats`), `top-langs`, or `contrib` | **Required** |
 | `username` | Your GitHub username | **Required** |
-| `token` | GitHub PAT with `read:user` scope | **Required** |
+| `token` | GitHub PAT with `read:user` scope. For private repositories in `top-langs`, use the `repo` scope | **Required** |
 | `output` | Output SVG file path | **Required** |
 | `theme` | Theme name | `default` |
 | `hide-border`| Hide card border | `false` |

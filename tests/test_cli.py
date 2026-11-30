@@ -548,6 +548,22 @@ def test_command_reports_an_unexpected_error_without_a_traceback(command: str):
     assert "--debug" in result.stderr
 
 
+@pytest.mark.parametrize(("token", "expect_hint"), [("ghs_dummy", True), ("ghp_dummy", False)])
+def test_top_langs_command_warns_that_an_actions_token_skips_private_repos(
+    token: str, expect_hint: bool, tmp_path: Path
+):
+    """The Actions token sees only its own repository, so private languages vanish without an error."""
+    runner = CliRunner()
+    with (
+        patch("src.cli.fetch_top_languages", return_value={}),
+        patch("src.cli.render_top_languages", return_value="<svg/>"),
+    ):
+        result = runner.invoke(cli, ["top-langs", "-u", "u", "-t", token, "-o", str(tmp_path / "langs.svg")])
+
+    assert result.exit_code == 0
+    assert ("private repositories" in result.stderr) is expect_hint
+
+
 @pytest.mark.parametrize(
     ("token", "message", "expect_hint"),
     [
