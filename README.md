@@ -14,11 +14,7 @@ The easiest way to use this tool is as a **GitHub Action**. It runs automaticall
 ### 1. Add to your workflow
 
 > [!IMPORTANT]
-> The `user-stats` and `contrib` cards read your contribution data (`contributionsCollection`),
-> which the default `secrets.GITHUB_TOKEN` **cannot** access — it fails with
-> `Resource not accessible by integration`. Create a **Personal Access Token (classic) with
-> the `read:user` scope**, save it as a repository secret (e.g. `PAT_TOKEN`), and pass it via
-> the `token` input. The `top-langs` card works with either token, but counts only the repositories that the token can read. To include your private repositories, use a classic PAT with the `repo` scope, or a fine-grained PAT with access to all repositories and the `Metadata: read` permission. The default `GITHUB_TOKEN` reads only the repository that runs the workflow, and a `read:user` PAT reads no private repositories.
+> The `user-stats` and `contrib` cards read your contribution data (`contributionsCollection`), which the default `secrets.GITHUB_TOKEN` **cannot** access — it fails with `Resource not accessible by integration`. Create a **Personal Access Token (classic) with the `read:user` scope**, save it as a repository secret (e.g. `PAT_TOKEN`), and pass it via the `token` input. The `top-langs` card works with either token, but counts only the repositories that the token can read. To include your private repositories, use a classic PAT with the `repo` scope, or a fine-grained PAT with access to all repositories and the `Metadata: read` permission. The default `GITHUB_TOKEN` reads only the repository that runs the workflow, and a `read:user` PAT reads no private repositories.
 
 Create or update `.github/workflows/update-stats.yml`:
 
@@ -36,16 +32,26 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       
-      - name: Generate GitHub Stats Card
+      - name: Generate GitHub Stats Card (dark)
         uses: stn1slv/github-stats-cards@v1.5.1
         with:
           card-type: user-stats
           username: ${{ github.repository_owner }}
           token: ${{ secrets.PAT_TOKEN }}  # PAT with read:user scope (see note above)
-          output: img/github-stats.svg
+          output: img/github-stats-dark.svg
           theme: vue-dark
+          show-icons: true
+
+      - name: Generate GitHub Stats Card (light)
+        uses: stn1slv/github-stats-cards@v1.5.1
+        with:
+          card-type: user-stats
+          username: ${{ github.repository_owner }}
+          token: ${{ secrets.PAT_TOKEN }}
+          output: img/github-stats-light.svg
+          theme: vue
           show-icons: true
       
       - name: Commit and push if changed
@@ -79,7 +85,7 @@ Use the `<picture>` tag to support both **Dark** and **Light** modes automatical
 
 ## ✨ Features
 
-- 🎨 **50+ Built-in Themes** - Choose from a variety of beautiful color schemes
+- 🎨 **70+ Built-in Themes** - Choose from a variety of beautiful color schemes
 - 📊 **Comprehensive Stats** - Stars, commits, PRs, issues, reviews, and more
 - 🔤 **Top Languages Card** - Show your most used programming languages with 5 layouts
 - 🚀 **Top Contributions Card** - Show your impact on external repositories with rank levels
@@ -88,11 +94,10 @@ Use the `<picture>` tag to support both **Dark** and **Light** modes automatical
 - 🔧 **Highly Customizable** - Customize colors, layout, and content
 - 🚀 **GitHub Actions Ready** - Perfect for automated daily/weekly updates
 - 🎯 **Local Generation** - No external service dependencies
-- 🌐 **Internationalization** - Support for multiple languages (English included)
 
 ## 🎨 Available Themes
 
-Choose from 50+ themes like `default`, `dark`, `radical`, `vue`, `tokyonight`, `dracula`, `monokai`, and more.
+Choose from 70+ themes like `default`, `dark`, `radical`, `vue`, `tokyonight`, `dracula`, `monokai`, and more.
 
 > **Note:** `vue-github-dark` has a fully transparent background so the card blends into any dark GitHub surface (web dark mode, dark dimmed, the mobile app). Its near-white text is hard to read in light mode, so embed it for dark-mode viewers only, for example with a `<picture>` element and `prefers-color-scheme`.
 
@@ -110,23 +115,49 @@ Choose from 50+ themes like `default`, `dark`, `radical`, `vue`, `tokyonight`, `
 | `token` | GitHub PAT with `read:user` scope. For private repositories in `top-langs`, use the `repo` scope | **Required** |
 | `output` | Output SVG file path | **Required** |
 | `theme` | Theme name | `default` |
-| `hide-border`| Hide card border | `false` |
+| `hide-border` | Hide card border | `false` |
 | `card-width` | Card width in pixels. Widened automatically when the content would not fit | Varies |
+| `hide-title` | Hide card title | `false` |
+| `custom-title` | Custom card title | |
+| `title-color` | Title color, hex without `#` | Theme |
+| `text-color` | Text color, hex without `#` | Theme |
+| `bg-color` | Background color, hex without `#`, or a gradient such as `90,ff0000,00ff00` (angle, then colors) | Theme |
+| `border-color` | Border color, hex without `#` | Theme |
+| `border-radius` | Border radius | `4.5` |
+| `disable-animations` | Disable CSS animations | `false` |
 
-### Card-Specific Inputs
-Detailed configuration options are available for each card type:
-- **User Stats Card:** `show-icons`, `include-all-commits`, `hide`, `show`, `hide-rank`, `rank-icon` (`default`, `github`, `percentile`)
-  - `show` available values: `repos` (total owned repositories), `reviews`, `prs_merged`, `prs_merged_percentage`, `discussions_started`, `discussions_answered`
-- **Top Languages:** `layout` (normal/compact/donut/donut-vertical/pie), `langs-count`, `weighting`, `exclude-repo`
-- **Top Contributions:** `limit`, `exclude-repo`, `contrib-types` (default: `commits,prs`)
+### User Stats Card (`user-stats`)
+| Input | Description | Default |
+| :--- | :--- | :--- |
+| `show-icons` | Show icons next to stats | `false` |
+| `include-all-commits` | Count all commits, not just the last 12 months | `false` |
+| `hide` | Comma-separated stats to hide: `stars`, `commits`, `prs`, `issues`, `contribs` | |
+| `show` | Comma-separated optional stats to add: `repos` (total owned repositories), `reviews`, `prs_merged`, `prs_merged_percentage`, `discussions_started`, `discussions_answered` | |
+| `hide-rank` | Hide the rank circle | `false` |
+| `rank-icon` | Rank circle content: `default` (letter grade), `github` (logo above the grade) or `percentile` | `default` |
 
-[**View full configuration guide →**](EXAMPLES.md)
+### Top Languages Card (`top-langs`)
+| Input | Description | Default |
+| :--- | :--- | :--- |
+| `layout` | `normal`, `compact`, `donut`, `donut-vertical` or `pie` | `normal` |
+| `langs-count` | Number of languages to show, from 1 to 20 | `5` |
+| `hide` | Comma-separated language names to hide | |
+| `hide-progress` | Hide progress bars | `false` |
+| `weighting` | Ranking preset: `size-only`, `balanced`, `expertise` or `diversity` | `size-only` |
+| `exclude-repo` | Comma-separated repositories to exclude. Accepts `repo`, `owner/repo` and wildcards such as `awesome-*` | |
+
+### Top Contributions Card (`contrib`)
+| Input | Description | Default |
+| :--- | :--- | :--- |
+| `limit` | Number of repositories to show | `10` |
+| `contrib-types` | Comma-separated contribution types: `commits`, `prs`, `issues`, `reviews` | `commits,prs` |
+| `exclude-repo` | Comma-separated repositories to exclude. Accepts `repo`, `owner/repo` and wildcards such as `awesome-*` | |
 
 ---
 
 ## 💻 CLI Usage
 
-For local generation or manual usage, you can run the tool as a CLI.
+For local generation or manual usage, you can run the tool as a CLI. The package is not published to PyPI, so clone this repository first and run the commands below from its root.
 
 ### Installation
 
@@ -138,7 +169,7 @@ uv pip install -e .
 pip install -e .
 ```
 
-### Quick Run (no installation)
+### Quick Run (without installing)
 ```bash
 export GITHUB_TOKEN=ghp_your_token
 uv run github-stats-card user-stats -u your-username -o stats.svg
@@ -167,13 +198,11 @@ The card covers your five most recent contribution years. For each year, GitHub 
 
 ## 🌐 GitHub Enterprise Server Support
 
-This tool is compatible with GitHub Enterprise Server. Configure custom API endpoints:
+This tool is compatible with GitHub Enterprise Server. The API endpoints come from the `GITHUB_API_URL` and `GITHUB_GRAPHQL_URL` environment variables. A runner attached to your GitHub Enterprise Server instance already sets both to that instance, so the action needs no extra configuration there:
 
 ```yaml
 - name: Generate GitHub Stats Card
   uses: stn1slv/github-stats-cards@v1.5.1
-  env:
-    GITHUB_API_URL: https://github.enterprise.com/api/v3
   with:
     card-type: user-stats
     username: your-username
@@ -181,13 +210,14 @@ This tool is compatible with GitHub Enterprise Server. Configure custom API endp
     output: stats.svg
 ```
 
+A workflow cannot override `GITHUB_*` variables, so a runner on github.com cannot target a GitHub Enterprise Server instance. For the CLI, set the variables yourself, for example `export GITHUB_API_URL=https://github.example.com/api/v3`. When `GITHUB_GRAPHQL_URL` is not set, GraphQL requests go to `https://github.example.com/api/graphql`.
+
 ---
 
 ## 📚 Documentation & Contributing
 
-- **[Detailed Examples](EXAMPLES.md)** - 13+ use cases and advanced configurations
 - **[Contributing Guide](CONTRIBUTING.md)** - How to help improve this project
-- **[Architecture](src/core/config.py)** - Overview of the codebase structure
+- **[Architecture](AGENTS.md)** - Overview of the codebase structure and design decisions
 
 ## Credits
 Inspired by [github-readme-stats](https://github.com/anuraghazra/github-readme-stats). This project is a Python CLI/Action reimplementation designed for reliability and privacy.

@@ -409,16 +409,10 @@ def test_action_yml_declares_every_input_the_readme_advertises():
     action = ACTION_YML.read_text()
     readme = (ACTION_YML.parent / "README.md").read_text()
 
-    section = readme.split("### Card-Specific Inputs")[1].split("---")[0]
-    # Only the top-level card bullets name inputs. Indented sub-bullets list
-    # allowed *values* of an input, and so do parenthesised groups, so both are
-    # dropped before extracting names.
-    advertised: set[str] = set()
-    for line in section.splitlines():
-        if not line.startswith("- **"):
-            continue
-        without_values = re.sub(r"\([^)]*\)", "", line)
-        advertised |= set(re.findall(r"`([a-z][a-z0-9-]*)`", without_values))
+    section = readme.split("## ⚙️ Configuration (GitHub Action)")[1].split("\n---\n")[0]
+    # Each input table names the input in its first column. The other columns
+    # list allowed *values*, so only the first cell is read.
+    advertised = set(re.findall(r"^\| `([a-z][a-z0-9-]*)` \|", section, re.MULTILINE))
 
     declared = set(re.findall(r"^  ([a-z][a-z0-9-]+):$", action, re.MULTILINE))
 
