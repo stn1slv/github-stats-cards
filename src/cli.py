@@ -690,6 +690,14 @@ def top_langs(
         # Fetch languages from GitHub
         click.echo(f"Fetching language data for {username}...", err=True)
         top_languages = fetch_top_languages(fetch_config)
+        if token.startswith("ghs_"):
+            click.echo(
+                "⚠️ Note: the GitHub Actions default GITHUB_TOKEN can only read the repository that runs the "
+                "workflow, so languages from your other private repositories are not counted.\n"
+                "To include them, use a classic PAT with the 'repo' scope, or a fine-grained PAT with access "
+                "to all repositories and 'Metadata: read' permission.",
+                err=True,
+            )
 
         if not top_languages:
             click.echo("⚠️  No languages found", err=True)
