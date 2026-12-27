@@ -409,7 +409,7 @@ def test_action_yml_declares_every_input_the_readme_advertises():
     action = ACTION_YML.read_text()
     readme = (ACTION_YML.parent / "README.md").read_text()
 
-    section = readme.split("## ⚙️ Configuration (GitHub Action)")[1].split("\n---\n")[0]
+    section = readme.split("## Configuration (GitHub Action)")[1].split("\n## ")[0]
     # Each input table names the input in its first column. The other columns
     # list allowed *values*, so only the first cell is read.
     advertised = set(re.findall(r"^\| `([a-z][a-z0-9-]*)` \|", section, re.MULTILINE))
