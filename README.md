@@ -1,4 +1,6 @@
-# GitHub Stats Card
+<p align="center">
+  <img src="assets/banner.png" alt="github-stats-cards: SVG stats for your GitHub profile" width="800">
+</p>
 
 A GitHub Action and Python CLI that generates SVG statistics cards for your GitHub profile README: your stats, your most used languages, and your contributions to other repositories.
 
